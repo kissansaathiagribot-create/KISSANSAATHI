@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kisan Saathi – Farm data in your language</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6ee;--surf:#fff;--ink:#1d3326;--mut:#5b6b60;--line:#d5dfcf;--acc:#2f7d4f;--acc2:#e3b505;--sky:#dcecf3;--warn:#b4531c;--warnbg:#fbe9dc;--ok:#e4f2e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a14;--surf:#18261d;--ink:#e8f1ea;--mut:#9db1a3;--line:#2b3d31;--acc:#5cc287;--acc2:#f0c93a;--sky:#1b2f3a;--warn:#f0a066;--warnbg:#3a2616;--ok:#1d3426;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a14;--surf:#18261d;--ink:#e8f1ea;--mut:#9db1a3;--line:#2b3d31;--acc:#5cc287;--acc2:#f0c93a;--sky:#1b2f3a;--warn:#f0a066;--warnbg:#3a2616;--ok:#1d3426;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Mukta,"Noto Sans Devanagari",system-ui,sans-serif;font-size:17px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:30px;line-height:1.1;margin:8px 0 4px;font-weight:800;letter-spacing:-.5px}
+h2{font-size:20px;margin:0 0 10px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 14px}
+.langs{display:flex;gap:6px;margin-bottom:6px}
+.langs button,.chip{font:inherit;border:2px solid var(--line);background:var(--surf);color:var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer;font-weight:600}
+.langs button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.pick{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+@media(min-width:560px){.pick{grid-template-columns:1fr 1fr}}
+label{display:block;font-weight:600;font-size:15px;color:var(--mut);margin-bottom:4px}
+select{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--surf);color:var(--ink)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.advice{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:16px;margin:12px 0;background:var(--ok);border:2px solid var(--acc)}
+.advice.warn{background:var(--warnbg);border-color:var(--warn)}
+.advice .ic{font-size:34px;line-height:1}
+.advice p{margin:0;font-size:19px;font-weight:600}
+.speak{margin-top:10px;font:inherit;font-weight:800;background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:10px 18px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--sky);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:14px;color:var(--mut)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--mut)}
+.fc{display:flex;gap:8px;align-items:flex-end;height:90px;margin-top:6px}
+.fc div{flex:1;text-align:center;font-size:13px;color:var(--mut)}
+.fc i{display:block;width:100%;background:#4f9bc0;border-radius:6px 6px 0 0;min-height:3px}
+.crop{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.crop:first-of-type{border-top:0}
+.crop strong{font-size:19px}
+.pct{font-weight:800;font-size:18px;text-align:right}
+.crop .meta{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.crop .bar{grid-column:1/-1;margin:2px 0}
+.note{font-size:14px;color:var(--mut);border-left:4px solid var(--acc2);padding:4px 12px;margin:16px 0}
+#nav{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px;padding-bottom:4px}
+#nav a{white-space:nowrap;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surf);color:var(--ink);text-decoration:none;font-weight:600}
+#nav a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tb{width:100%;border-collapse:collapse}.tb td,.tb th{padding:10px 6px;border-top:1px solid var(--line);text-align:left}.tb tr:first-child th{border-top:0;color:var(--mut)}
+.sch a{color:var(--acc);font-weight:700}.sch p{margin:4px 0 8px}
+</style>
+</head>
+<body>
+<main>
+<div class="langs" role="group" aria-label="Language">
+<button data-l="en" aria-pressed="true">English</button><button data-l="hi" aria-pressed="false">हिन्दी</button><button data-l="mr" aria-pressed="false">मराठी</button>
+</div>
+<h1 id="t"></h1>
+<p class="sub" id="s"></p>
+<nav id="nav" aria-label="Pages"></nav>
+<div class="pick">
+<div><label for="pl" id="lpl"></label><select id="pl"></select></div>
+<div><label for="se" id="lse"></label><select id="se"></select></div>
+</div>
+<button class="chip" id="gps"></button> <button class="chip" id="rd"></button>
+<p class="note" id="vn" hidden></p>
+<p class="note" id="st"></p>
+<p class="note" id="priceStatus" aria-live="polite">Loading Maharashtra mandi prices…</p>
+<div id="out"></div>
+<section class="card">
+  <h2>📧 Send Weather Report to Gmail</h2>
+
+  <label for="gmailRecipient">Recipient Gmail address</label>
+  <input
+    id="gmailRecipient"
+    type="email"
+    placeholder="example@gmail.com"
+    required
+    style="width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink)"
+  >
+
+  <button class="speak" id="sendGmail">
+    📩 Send Weather Report
+  </button>
+
+  <p id="gmailStatus" class="note" aria-live="polite"></p>
+</section>
+<p class="note" id="nt"></p>
+</main>
+<script>
+var L='en';
+var T={
+en:{t:'Kisan Saathi',s:'Weather, soil and crop health for your field, in your language.',pl:'Your place',se:'Season',now:'Today in your field',temp:'Temperature',hum:'Humidity',rain:'Rain 5 days',sm:'Soil moisture',ndvi:'Crop greenness',ph:'Soil pH',soil:'Soil type',fc:'Rain forecast (mm)',crops:'Best crops for you',price:'Market price',q:'per quintal',fit:'match',adv:'What to do now',speak:'Listen',stop:'Stop',
+nt:'Sample data for a demo. In the live version these numbers come from Open-Meteo, Sentinel-2, SoilGrids and Agmarknet, and speech from Bhashini. Protein and exact nutrients need a lab soil test at your nearest KVK.',
+a1:'Heavy rain is coming. Do not spray or irrigate. Keep drainage open.',a2:'Soil is dry and no rain is coming. Irrigate in the next 2 days.',a3:'Crop looks stressed. Check the field for pests or water shortage.',a4:'Conditions are good. No action needed today.',
+s0:'Kharif (Jun–Oct)',s1:'Rabi (Nov–Mar)',s2:'Summer (Apr–May)',k0:'Black soil',k1:'Medium soil',k2:'Light red soil'},
+hi:{t:'किसान साथी',s:'आपके खेत का मौसम, मिट्टी और फसल की सेहत, आपकी भाषा में।',pl:'आपकी जगह',se:'मौसम',now:'आज आपके खेत में',temp:'तापमान',hum:'नमी (हवा)',rain:'5 दिन बारिश',sm:'मिट्टी की नमी',ndvi:'फसल की हरियाली',ph:'मिट्टी का pH',soil:'मिट्टी का प्रकार',fc:'बारिश का अनुमान (मिमी)',crops:'आपके लिए सबसे अच्छी फसलें',price:'मंडी भाव',q:'प्रति क्विंटल',fit:'उपयुक्त',adv:'अभी क्या करें',speak:'सुनें',stop:'रोकें',
+nt:'यह डेमो के लिए नमूना डेटा है। असली संस्करण में ये आँकड़े Open-Meteo, Sentinel-2, SoilGrids और Agmarknet से आएँगे, और आवाज़ Bhashini से। प्रोटीन और सटीक पोषक तत्वों के लिए नज़दीकी KVK में मिट्टी की जाँच कराएँ।',
+a1:'तेज़ बारिश आ रही है। छिड़काव या सिंचाई न करें। पानी की निकासी खुली रखें।',a2:'मिट्टी सूखी है और बारिश नहीं है। अगले 2 दिन में सिंचाई करें।',a3:'फसल तनाव में दिख रही है। खेत में कीट या पानी की कमी जाँचें।',a4:'हालात अच्छे हैं। आज कुछ करने की ज़रूरत नहीं।',
+s0:'खरीफ (जून–अक्टू.)',s1:'रबी (नवं.–मार्च)',s2:'गर्मी (अप्रैल–मई)',k0:'काली मिट्टी',k1:'मध्यम मिट्टी',k2:'हल्की लाल मिट्टी'},
+mr:{t:'किसान साथी',s:'तुमच्या शेताचे हवामान, माती आणि पिकाचे आरोग्य, तुमच्या भाषेत.',pl:'तुमचे ठिकाण',se:'हंगाम',now:'आज तुमच्या शेतात',temp:'तापमान',hum:'आर्द्रता',rain:'५ दिवस पाऊस',sm:'मातीतील ओलावा',ndvi:'पिकाची हिरवळ',ph:'मातीचा pH',soil:'मातीचा प्रकार',fc:'पावसाचा अंदाज (मिमी)',crops:'तुमच्यासाठी सर्वोत्तम पिके',price:'बाजारभाव',q:'प्रति क्विंटल',fit:'योग्य',adv:'आता काय करावे',speak:'ऐका',stop:'थांबवा',
+nt:'हा डेमोसाठी नमुना डेटा आहे. प्रत्यक्ष आवृत्तीत ही आकडेवारी Open-Meteo, Sentinel-2, SoilGrids आणि Agmarknet वरून येईल, आणि आवाज Bhashini वरून. प्रथिने आणि अचूक अन्नद्रव्यांसाठी जवळच्या KVK मध्ये माती तपासणी करा.',
+a1:'जोरदार पाऊस येत आहे. फवारणी किंवा पाणी देऊ नका. निचरा मोकळा ठेवा.',a2:'माती कोरडी आहे आणि पाऊस नाही. पुढील २ दिवसांत पाणी द्या.',a3:'पीक ताणात दिसत आहे. शेतात कीड किंवा पाण्याची कमतरता तपासा.',a4:'परिस्थिती चांगली आहे. आज काही करण्याची गरज नाही.',
+s0:'खरीप (जून–ऑक्टो.)',s1:'रब्बी (नोव्हें.–मार्च)',s2:'उन्हाळी (एप्रिल–मे)',k0:'काळी माती',k1:'मध्यम माती',k2:'हलकी लाल माती'}};
+var P=[
+{n:{en:'Pune (Haveli)',hi:'पुणे (हवेली)',mr:'पुणे (हवेली)'},tp:29,hu:58,sm:22,nd:.55,ph:7.2,so:1,r:[0,2,8,12,3]},
+{n:{en:'Baramati',hi:'बारामती',mr:'बारामती'},tp:33,hu:42,sm:12,nd:.38,ph:7.8,so:0,r:[0,0,1,0,0]},
+{n:{en:'Junnar',hi:'जुन्नर',mr:'जुन्नर'},tp:26,hu:70,sm:30,nd:.66,ph:6.6,so:2,r:[6,14,18,9,4]},
+{n:{en:'Indapur',hi:'इंदापुर',mr:'इंदापूर'},tp:34,hu:38,sm:10,nd:.3,ph:8.1,so:0,r:[0,0,0,2,0]},
+{n:{en:'Satara',hi:'सातारा',mr:'सातारा'},tp:27,hu:64,sm:26,nd:.6,ph:6.9,so:1,r:[1,3,5,2,0]}];
+// seasons: 0 kharif,1 rabi,2 summer. t:[min,max] °C ideal; w: water need 0-2; s: soils ok; pr: sample Rs/quintal
+var C=[
+{n:{en:'Soybean',hi:'सोयाबीन',mr:'सोयाबीन'},se:[0],t:[24,32],w:1,s:[0,1]},
+{n:{en:'Bajra (pearl millet)',hi:'बाजरा',mr:'बाजरी'},se:[0],t:[26,35],w:0,s:[1,2]},
+{n:{en:'Jowar (sorghum)',hi:'ज्वार',mr:'ज्वारी'},se:[0,1],t:[24,34],w:0,s:[0,1]},
+{n:{en:'Tur (pigeon pea)',hi:'अरहर (तूर)',mr:'तूर'},se:[0],t:[24,32],w:1,s:[0,1,2]},
+{n:{en:'Maize',hi:'मक्का',mr:'मका'},se:[0,2],t:[22,32],w:1,s:[1,2]},
+{n:{en:'Groundnut',hi:'मूंगफली',mr:'भुईमूग'},se:[0,2],t:[25,33],w:1,s:[1,2]},
+{n:{en:'Cotton',hi:'कपास',mr:'कापूस'},se:[0],t:[25,35],w:1,s:[0]},
+{n:{en:'Sugarcane',hi:'गन्ना',mr:'ऊस'},se:[0,1,2],t:[24,34],w:2,s:[0,1]},
+{n:{en:'Wheat',hi:'गेहूँ',mr:'गहू'},se:[1],t:[15,26],w:1,s:[0,1]},
+{n:{en:'Gram (chickpea)',hi:'चना',mr:'हरभरा'},se:[1],t:[15,28],w:0,s:[0,1]},
+{n:{en:'Onion',hi:'प्याज़',mr:'कांदा'},se:[1,0],t:[15,30],w:1,s:[1,2]},
+{n:{en:'Tomato',hi:'टमाटर',mr:'टोमॅटो'},se:[1,2],t:[18,30],w:1,s:[1,2]}];
+var $=function(i){return document.getElementById(i)};
+function fill(sel,items,v){sel.innerHTML=items.map(function(x,i){return '<option value="'+i+'">'+x+'</option>'}).join('');sel.value=v}
+function setUI(){var d=T[L];document.documentElement.lang=L;
+$('t').textContent=d.t;$('s').textContent=d.s;$('lpl').textContent=d.pl;$('lse').textContent=d.se;$('nt').textContent=d.nt;
+document.title=d.t;
+fill($('pl'),P.map(function(p){return p.n[L]}),$('pl').value||0);
+fill($('se'),[d.s0,d.s1,d.s2],$('se').value||0);render()}
+function score(c,p,se){var sc=0;
+if(c.se.indexOf(se)<0)return 0;sc+=35;
+var m=p.tp,lo=c.t[0],hi=c.t[1];
+sc+=(m>=lo&&m<=hi)?25:Math.max(0,25-Math.min(Math.abs(m-lo),Math.abs(m-hi))*5);
+if(c.s.indexOf(p.so)>=0)sc+=20;
+var wet=p.sm>=25?2:p.sm>=15?1:0;
+sc+=Math.max(0,20-Math.abs(c.w-wet)*10);
+return Math.round(sc)}
+function advice(p){var d=T[L],rs=p.r.reduce(function(a,b){return a+b},0),mx=Math.max.apply(null,p.r);
+if(mx>=15||rs>=40)return ['🌧️',d.a1,1];
+if(p.sm<15&&rs<8)return ['💧',d.a2,1];
+if(p.nd<.35)return ['🌱',d.a3,1];
+return ['✅',d.a4,0]}
+var topCrops=[],adv;
+function renderHome(){var d=T[L],p=cur(),se=+$('se').value;
+var rs=p.r.reduce(function(a,b){return a+b},0);adv=advice(p);
+topCrops=C.map(function(c){return {c:c,s:score(c,p,se)}}).filter(function(x){return x.s>0}).sort(function(a,b){return b.s-a.s}).slice(0,4);
+var mx=Math.max.apply(null,p.r.concat([5]));
+var days=L==='en'?['Today','+1','+2','+3','+4']:['0','1','2','3','4'];
+$('out').innerHTML=
+'<div class="advice'+(adv[2]?' warn':'')+'" role="status"><span class="ic" aria-hidden="true">'+adv[0]+'</span><div><h2>'+d.adv+'</h2><p>'+adv[1]+'</p><button class="speak" id="sp">🔊 '+d.speak+'</button></div></div>'+
+'<section class="card"><h2>'+d.now+'</h2><div class="stats">'+
+'<div class="stat"><b>'+p.tp+'°C</b><span>'+d.temp+'</span></div><div class="stat"><b>'+p.hu+'%</b><span>'+d.hum+'</span></div>'+
+'<div class="stat"><b>'+rs+' mm</b><span>'+d.rain+'</span></div><div class="stat"><b>'+d['k'+p.so]+'</b><span>'+d.soil+' · pH '+p.ph+'</span></div></div>'+
+'<div style="margin-top:14px"><div class="row"><span>'+d.sm+'</span><b>'+p.sm+'%</b></div><div class="bar"><i style="width:'+Math.min(100,p.sm*2)+'%"></i></div>'+
+'<div class="row" style="margin-top:8px"><span>'+d.ndvi+' (NDVI, '+ST[L][1].toLowerCase()+')</span><b>'+p.nd+'</b></div><div class="bar"><i style="width:'+Math.round(p.nd*100)+'%;background:#7bb33f"></i></div></div>'+
+'<div class="row" style="margin-top:12px"><span>'+d.fc+'</span></div><div class="fc">'+p.r.map(function(v,i){return '<div><i style="height:'+Math.round(v/mx*70)+'px"></i>'+v+'<br>'+days[i]+'</div>'}).join('')+'</div></section>'+
+'<section class="card"><h2>'+d.crops+'</h2>'+topCrops.map(function(x){return '<div class="crop"><strong>'+x.c.n[L]+'</strong><span class="pct">'+x.s+'% '+d.fit+'</span><div class="bar"><i style="width:'+x.s+'%"></i></div><span class="meta">'+d.price+': '+(PC[x.c.n.en]?'₹'+Number(PC[x.c.n.en].modal_price).toLocaleString('en-IN'):'No market data')+' '+d.q+(PC[x.c.n.en]?' · '+[PC[x.c.n.en].market,PC[x.c.n.en].arrival_date].filter(Boolean).join(' · '):'')+'</span></div>'}).join('')+'</section>';
+$('sp').onclick=speak}
+function speak(){if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.cancel();return}say(adv[1]+' '+T[L].crops+': '+topCrops.slice(0,3).map(function(x){return x.c.n[L]}).join(', '))}
+document.querySelectorAll('.langs button').forEach(function(b){b.onclick=function(){
+if(window.speechSynthesis)speechSynthesis.cancel();
+L=b.dataset.l;document.querySelectorAll('.langs button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});setUI()}});
+$('pl').onchange=render;$('se').onchange=render;
+
+var GEO=[[18.52,73.86],[18.15,74.58],[19.21,73.88],[18.12,75.02],[17.69,74.0]];
+// Market mapping used for location-specific Agmarknet prices.
+var PRICE_LOCATIONS=[
+ {district:'Pune',market:'Pune',label:'Pune market'},
+ {district:'Pune',market:'Baramati',label:'Baramati market'},
+ {district:'Pune',market:'Junnar',label:'Junnar market'},
+ {district:'Pune',market:'Indapur',label:'Indapur market'},
+ {district:'Satara',market:'Satara',label:'Satara market'}
+];
+P.forEach(function(p,i){p.la=GEO[i][0];p.lo=GEO[i][1]});
+var API_BASE=location.origin;
+var LV={},PC={},PREV=/claudeusercontent|claude\.ai/.test(location.hostname)||window.self!==window.top;
+var ST={en:['Live','Sample','Weather','Soil','Prices','Greenness'],hi:['लाइव','नमूना','मौसम','मिट्टी','भाव','हरियाली'],mr:['लाइव','नमुना','हवामान','माती','भाव','हिरवळ']};
+var NT={en:'Weather and soil moisture: Open-Meteo. Soil type and pH: SoilGrids. Mandi records are fetched from the Kisan Saathi server. Crop greenness is still sample data (needs a Sentinel-2 server). Protein and nutrients need a lab soil test at your KVK.',hi:'मौसम और मिट्टी की नमी: Open-Meteo। मिट्टी का प्रकार और pH: SoilGrids। मंडी रिकॉर्ड किसान साथी सर्वर से आते हैं। फसल की हरियाली अभी नमूना है। प्रोटीन और पोषक तत्वों के लिए KVK में मिट्टी की जाँच कराएँ।',mr:'हवामान आणि मातीतील ओलावा: Open-Meteo. मातीचा प्रकार आणि pH: SoilGrids. बाजार नोंदी किसान साथी सर्व्हरवरून येतात. पिकाची हिरवळ अजून नमुना आहे. प्रथिने आणि अन्नद्रव्यांसाठी KVK मध्ये माती तपासणी करा.'};
+var GL={en:'Use my GPS location',hi:'मेरी GPS लोकेशन लें',mr:'माझे GPS स्थान वापरा'};
+var PRICE_CROPS=[
+{en:'Soybean',hi:'सोयाबीन',mr:'सोयाबीन',aliases:['soybean','soyabean']},
+{en:'Bajra (pearl millet)',hi:'बाजरा',mr:'बाजरी',aliases:['bajra','pearl millet']},
+{en:'Jowar (sorghum)',hi:'ज्वार',mr:'ज्वारी',aliases:['jowar','sorghum']},
+{en:'Tur (pigeon pea)',hi:'अरहर (तूर)',mr:'तूर',aliases:['tur','arhar','pigeon pea','red gram']},
+{en:'Maize',hi:'मक्का',mr:'मका',aliases:['maize','corn']},
+{en:'Groundnut',hi:'मूंगफली',mr:'भुईमूग',aliases:['groundnut','peanut']},
+{en:'Cotton',hi:'कपास',mr:'कापूस',aliases:['cotton']},
+{en:'Sugarcane',hi:'गन्ना',mr:'ऊस',aliases:['sugarcane']},
+{en:'Wheat',hi:'गेहूँ',mr:'गहू',aliases:['wheat']},
+{en:'Gram (chickpea)',hi:'चना',mr:'हरभरा',aliases:['gram','chickpea','bengal gram','chana']},
+{en:'Onion',hi:'प्याज़',mr:'कांदा',aliases:['onion']},
+{en:'Tomato',hi:'टमाटर',mr:'टोमॅटो',aliases:['tomato']}
+];
+var PC={},PRICE_ROWS=[],PRICE_ERROR='';
+function cur(){var i=+$('pl').value;return Object.assign({},P[i],LV[i]||{})}
+function j(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function setStatus(i){if(PREV){$('st').textContent=tr(['⚠️ Preview mode: live data is blocked here. Download this file and open it in Chrome.','⚠️ प्रीव्यू मोड: यहाँ लाइव डेटा बंद है। फ़ाइल डाउनलोड करके Chrome में खोलें।','⚠️ प्रीव्यू मोड: येथे लाइव डेटा बंद आहे. फाइल डाउनलोड करून Chrome मध्ये उघडा.']);return}var s=ST[L],k=(LV[i]||{}).ok||{};
+$('st').textContent=[[2,k.w],[3,k.s],[4,k.p],[5,0]].map(function(x){return (x[1]?'✅ ':'▫️ ')+s[x[0]]+': '+(x[1]?s[0]:s[1])}).join('   ')}
+function done(i){if(+$('pl').value===i){if(rt()!=='ask'&&rt()!=='pest')render();setStatus(i)}}
+async function weather(i){
+const p=P[i],v=LV[i]=LV[i]||{ok:{}};
+const url=new URL("https://api.open-meteo.com/v1/forecast");
+url.search=new URLSearchParams({latitude:p.la,longitude:p.lo,current:"temperature_2m,relative_humidity_2m,wind_speed_10m",hourly:"soil_moisture_3_to_9cm,soil_temperature_0cm",daily:"precipitation_sum,temperature_2m_max,temperature_2m_min",forecast_days:"5",timezone:"auto"});
+try{
+const res=await fetch(url.toString());if(!res.ok)throw new Error("Weather API failed");
+const d=await res.json();
+v.tp=Math.round(d.current.temperature_2m);v.hu=Math.round(d.current.relative_humidity_2m);v.wind=d.current.wind_speed_10m;v.dt=d.daily.time;v.tmx=d.daily.temperature_2m_max;v.tmn=d.daily.temperature_2m_min;
+v.r=d.daily.precipitation_sum.map(function(x){return Math.round(x||0)});
+// hourly slot closest to the API's own "current" time (same timezone, so no browser offset issue)
+const ref=Date.parse(d.current.time),times=d.hourly.time.map(function(t){return Date.parse(t)});
+let k=0;for(let n=1;n<times.length;n++){if(Math.abs(times[n]-ref)<Math.abs(times[k]-ref))k=n}
+const m=d.hourly.soil_moisture_3_to_9cm[k],st=d.hourly.soil_temperature_0cm[k];
+if(m!=null)v.sm=Math.round(m*100);
+if(st!=null)v.soilTemp=st;
+v.weatherTime=d.current.time;v.ok.w=true;done(i)
+}catch(e){console.error("Weather error:",e);v.ok.w=false;setStatus(i)}}
+function live(i){var p=P[i],v=LV[i]=LV[i]||{ok:{}};setStatus(i);if(PREV)return;weather(i);
+j('https://rest.isric.org/soilgrids/v2.0/properties/query?lon='+p.lo+'&lat='+p.la+'&property=phh2o&property=clay&property=sand&depth=0-5cm&value=mean').then(function(d){
+var o={};d.properties.layers.forEach(function(l){o[l.name]=l.depths[0].values.mean});
+v.ph=Math.round(o.phh2o)/10;var clay=o.clay/10,sand=o.sand/10;
+v.so=clay>=35?0:sand>=55?2:1;v.ok.s=1;done(i)}).catch(function(){});
+prices()}
+function normCommodity(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function nearestSupportedLocation(lat,lon){
+ var best=0,bestDistance=Infinity;
+ GEO.forEach(function(pt,i){
+  var rad=Math.PI/180,la1=lat*rad,la2=pt[0]*rad,dla=(pt[0]-lat)*rad,dlo=(pt[1]-lon)*rad;
+  var a=Math.sin(dla/2)*Math.sin(dla/2)+Math.cos(la1)*Math.cos(la2)*Math.sin(dlo/2)*Math.sin(dlo/2);
+  var distance=6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+  if(distance<bestDistance){bestDistance=distance;best=i;}
+ });
+ return {index:best,distance:Math.round(bestDistance)};
+}
+function selectedPriceLocation(i){
+ var idx=i;
+ if(i===5 && P[5] && P[5].la!=null && P[5].lo!=null){
+  var nearest=nearestSupportedLocation(P[5].la,P[5].lo);
+  P[5].nearestMarket=nearest;
+  idx=nearest.index;
+ }
+ return PRICE_LOCATIONS[idx]||PRICE_LOCATIONS[0];
+}
+function prices(i){
+ if(PREV)return Promise.resolve();
+ if(i==null)i=+$('pl').value;
+ var location=selectedPriceLocation(i),status=$('priceStatus');
+ if(status)status.textContent=tr(['Loading '+location.label+' prices…',''+location.label+' के मंडी भाव लोड हो रहे हैं…',''+location.label+' चे बाजारभाव लोड होत आहेत…']);
+ var url=API_BASE+'/api/mandi-prices?limit=1000&district='+encodeURIComponent(location.district)+'&market='+encodeURIComponent(location.market);
+ return j(url).then(function(data){
+  var all=Array.isArray(data.records)?data.records:[];
+  var wanted=normCommodity(location.market);
+  PRICE_ROWS=all.filter(function(r){
+   var market=normCommodity(r.market);
+   return !!market && (market===wanted || market.indexOf(wanted+' ')===0 || market.indexOf(wanted+' (')===0);
+  });
+  PC={};
+  PRICE_CROPS.forEach(function(c){
+   var matches=PRICE_ROWS.filter(function(r){
+    var name=normCommodity(r.commodity);
+    return c.aliases.some(function(alias){var a=normCommodity(alias);return name===a||name.indexOf(a)>=0||a.indexOf(name)>=0}) && r.modal_price!==null && r.modal_price!=='';
+   });
+   matches.sort(function(x,y){return String(y.arrival_date||'').localeCompare(String(x.arrival_date||''))});
+   if(matches.length)PC[c.en]=matches[0];
+  });
+  PRICE_ERROR='';
+  var gpsNote=i===5 && P[5].nearestMarket ? ' GPS nearest supported market (among the five listed locations): '+location.label+' ('+P[5].nearestMarket.distance+' km from its reference point).' : '';
+  if(status)status.textContent=tr(['Showing reported prices for '+location.label+'.'+gpsNote,'अब '+location.label+' के रिपोर्ट किए गए भाव दिख रहे हैं।'+gpsNote,'आता '+location.label+' चे नोंदवलेले भाव दाखवत आहोत.'+gpsNote]);
+  if(rt()==='prices'||rt()==='home')render();
+ }).catch(function(err){
+  console.error('Mandi prices could not load:',err);PRICE_ERROR='unavailable';PRICE_ROWS=[];PC={};
+  if(status)status.textContent=tr(['Could not load '+location.label+' prices. Make sure server.py is running.',''+location.label+' के भाव लोड नहीं हुए। server.py चालू रखें।',''+location.label+' चे भाव लोड झाले नाहीत. server.py सुरू ठेवा.']);
+  if(rt()==='prices'||rt()==='home')render();
+ });
+}
+var _s=setUI;setUI=function(){_s();$('gps').textContent='📍 '+GL[L];$('rd').textContent=tr(['🔊 Listen to this page','🔊 यह पेज सुनें','🔊 हे पान ऐका']);$('vn').hidden=true;$('nt').textContent=NT[L];setStatus(+$('pl').value)};
+$('pl').onchange=function(){var i=+$('pl').value;if(!LV[i])live(i);else{setStatus(i);prices(i)}render()};
+$('gps').onclick=function(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(g){
+P[5]={n:{en:'My field',hi:'मेरा खेत',mr:'माझे शेत'},tp:28,hu:55,sm:20,nd:.5,ph:7,so:1,r:[0,0,0,0,0],la:g.coords.latitude,lo:g.coords.longitude};
+delete LV[5];setUI();$('pl').value=5;live(5);render()})};
+$('rd').onclick=readPage;
+
+
+var LI={en:0,hi:1,mr:2},LC={en:'en-IN',hi:'hi-IN',mr:'mr-IN'};
+function tr(a){return a[LI[L]]}
+var NV=[['home',['Home','होम','मुख्य']],['weather',['Weather','मौसम','हवामान']],['crops',['Crops','फसलें','पिके']],['prices',['Prices','भाव','भाव']],['schemes',['Schemes','योजनाएँ','योजना']],['pest',['Pest check','कीट जाँच','कीड तपासणी']],['ask',['Ask','पूछें','विचारा']],['about',['About','जानकारी','माहिती']]];
+function rt(){var h=(location.hash||'#home').slice(1);return NV.some(function(n){return n[0]===h})?h:'home'}
+function nav(){$('nav').innerHTML=NV.map(function(n){return '<a href="#'+n[0]+'"'+(rt()===n[0]?' aria-current="page"':'')+'>'+tr(n[1])+'</a>'}).join('')}
+var PG={},QA='';
+function render(){nav();(PG[rt()]||renderHome)()}
+window.onhashchange=function(){render();window.scrollTo(0,0)};
+var VO=[];
+function loadVoices(){try{VO=speechSynthesis.getVoices()}catch(e){}}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function pickVoice(){var w=LC[L].toLowerCase();function lg(x){return x.lang.toLowerCase().replace('_','-')}
+var v=VO.filter(function(x){return lg(x)===w})[0]||VO.filter(function(x){return lg(x).indexOf(L)===0})[0];
+if(!v&&L==='mr')v=VO.filter(function(x){return lg(x).indexOf('hi')===0})[0];
+return v}
+function say(t){var ss=window.speechSynthesis;if(!ss)return;ss.cancel();
+var u=new SpeechSynthesisUtterance(t),v=pickVoice();u.rate=.9;u.lang=v?v.lang:LC[L];if(v)u.voice=v;
+var vn=$('vn'),ok=v&&v.lang.toLowerCase().indexOf(L)===0;
+if(L!=='en'&&!ok){vn.hidden=false;vn.textContent=v?tr(['','','येथे मराठी आवाज नाही, हिंदी आवाज वापरला आहे. चांगल्या आवाजासाठी फोन सेटिंग्जमध्ये मराठी text-to-speech स्थापित करा.']):tr(['','इस डिवाइस पर हिंदी आवाज नहीं मिला। फ़ोन सेटिंग्स में Hindi text-to-speech इंस्टॉल करें।','या डिव्हाइसवर आवाज सापडला नाही. फोन सेटिंग्जमध्ये Marathi text-to-speech स्थापित करा.'])}else vn.hidden=true;
+ss.speak(u)}
+function readPage(){if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.cancel();return}say($('out').innerText.replace(/\s+/g,' ').slice(0,700))}
+function ranked(p,se){return C.map(function(c){return {c:c,s:score(c,p,se)}}).sort(function(a,b){return b.s-a.s})}
+PG.weather=function(){var p=cur(),d=T[L],N=[0,1,2,3,4];
+var rows=N.map(function(n){var dt=p.dt?new Date(p.dt[n]).toLocaleDateString(LC[L],{weekday:'short',day:'numeric',month:'short'}):tr(['Day','दिन','दिवस'])+' '+(n+1);
+return '<tr><td>'+dt+'</td><td>'+(p.tmx?Math.round(p.tmx[n]):p.tp+3)+'° / '+(p.tmn?Math.round(p.tmn[n]):p.tp-8)+'°C</td><td>'+p.r[n]+' mm</td></tr>'}).join('');
+$('out').innerHTML='<section class="card"><h2>'+d.now+'</h2><div class="stats"><div class="stat"><b>'+p.tp+'°C</b><span>'+d.temp+'</span></div><div class="stat"><b>'+p.hu+'%</b><span>'+d.hum+'</span></div><div class="stat"><b>'+(p.wind!=null?Math.round(p.wind)+' km/h':'–')+'</b><span>'+tr(['Wind','हवा','वारा'])+'</span></div><div class="stat"><b>'+(p.soilTemp!=null?Math.round(p.soilTemp)+'°C':'–')+'</b><span>'+tr(['Soil temp','मिट्टी तापमान','माती तापमान'])+'</span></div></div></section><section class="card"><h2>'+tr(['5-day forecast','5 दिन का अनुमान','५ दिवसांचा अंदाज'])+'</h2><table class="tb"><tr><th>'+tr(['Day','दिन','दिवस'])+'</th><th>'+tr(['High / Low','उच्च / निम्न','कमाल / किमान'])+'</th><th>'+d.fc.split(' (')[0]+'</th></tr>'+rows+'</table></section>'};
+PG.crops=function(){var p=cur(),d=T[L],W=[['Low','कम','कम'],['Medium','मध्यम','मध्यम'],['High','अधिक','जास्त']];
+$('out').innerHTML='<section class="card"><h2>'+d.crops+'</h2>'+ranked(p,+$('se').value).map(function(x){var c=x.c;
+return '<div class="crop"'+(x.s?'':' style="opacity:.55"')+'><strong>'+c.n[L]+'</strong><span class="pct">'+(x.s?x.s+'% '+d.fit:tr(['Not this season','इस मौसम नहीं','या हंगामात नाही']))+'</span><div class="bar"><i style="width:'+x.s+'%"></i></div><span class="meta">'+c.t[0]+'–'+c.t[1]+'°C · '+tr(['Water','पानी','पाणी'])+': '+tr(W[c.w])+' · '+c.s.map(function(k){return d['k'+k]}).join(', ')+'</span></div>'}).join('')+'</section>'};
+PG.prices=function(){var d=T[L];
+var rows=PRICE_CROPS.map(function(c){
+ var r=PC[c.en];
+ return '<tr><td>'+c[L]+'</td><td><b>'+(r?'₹'+Number(r.modal_price).toLocaleString('en-IN'):'No market data available')+'</b></td><td>'+(r?[r.market,r.district,r.arrival_date].filter(Boolean).map(esc).join(' · '):'—')+'</td></tr>';
+}).join('');
+var selectedLocation=selectedPriceLocation(+$('pl').value);$('out').innerHTML='<section class="card"><h2>'+d.price+' — '+esc(cur().n[L])+' ('+esc(selectedLocation.market)+') ('+d.q+')</h2><p class="note">'+tr(['Reported modal prices in ₹ per quintal. Each crop shows the latest available arrival-date record returned by the mandi provider. These are not live trading prices.','रिपोर्ट किए गए मॉडल भाव ₹ प्रति क्विंटल में हैं। हर फसल के लिए मंडी सेवा से मिली नवीनतम आवक तारीख दिखाई गई है। ये लाइव ट्रेडिंग भाव नहीं हैं।','नोंदवलेले मॉडेल भाव ₹ प्रति क्विंटल आहेत. प्रत्येक पिकासाठी बाजार सेवेकडून मिळालेली नवीनतम आवक तारीख दाखवली आहे. हे थेट ट्रेडिंग भाव नाहीत.'])+'</p><table class="tb"><tr><th>'+tr(['Crop','फसल','पीक'])+'</th><th>'+tr(['Modal price','मॉडल भाव','मॉडेल भाव'])+'</th><th>'+tr(['Market / arrival date','मंडी / आवक तारीख','बाजार / आवक तारीख'])+'</th></tr>'+rows+'</table></section>';
+if(!PRICE_ROWS.length&&!PRICE_ERROR)prices();
+};
+var SC=[
+[['PM-KISAN','पीएम-किसान','पीएम-किसान'],['₹6,000 a year income support for farmer families, paid in three instalments.','किसान परिवारों को सालाना ₹6,000 की आय सहायता, तीन किस्तों में।','शेतकरी कुटुंबांना वार्षिक ₹६,००० उत्पन्न सहाय्य, तीन हप्त्यांत.'],'https://pmkisan.gov.in'],
+[['Crop insurance (PMFBY)','फसल बीमा (PMFBY)','पीक विमा (PMFBY)'],['Insurance against crop loss from drought, flood, pests and unseasonal rain.','सूखा, बाढ़, कीट और बेमौसम बारिश से फसल नुकसान का बीमा।','दुष्काळ, पूर, कीड आणि अवकाळी पावसामुळे पीक नुकसानीचा विमा.'],'https://pmfby.gov.in'],
+[['Soil Health Card','मृदा स्वास्थ्य कार्ड','मृदा आरोग्य पत्रिका'],['Free soil test report with nutrient advice for your field.','आपके खेत की मुफ़्त मिट्टी जाँच रिपोर्ट और खाद की सलाह।','तुमच्या शेताचा मोफत माती तपासणी अहवाल आणि खत सल्ला.'],'https://soilhealth.dac.gov.in'],
+[['e-NAM market','ई-नाम बाज़ार','ई-नाम बाजार'],['Sell crops online and compare prices from many mandis.','फसल ऑनलाइन बेचें और कई मंडियों के भाव देखें।','पिके ऑनलाइन विका आणि अनेक बाजार समित्यांचे भाव पहा.'],'https://enam.gov.in'],
+[['Kisan Credit Card','किसान क्रेडिट कार्ड','किसान क्रेडिट कार्ड'],['Low-interest farm loans through your bank. Search the scheme to see how to apply.','बैंक से कम ब्याज पर खेती का कर्ज़। आवेदन जानने के लिए योजना खोजें।','बँकेमार्फत कमी व्याजाचे शेती कर्ज. अर्ज कसा करावा ते योजना शोधून पहा.'],'https://www.myscheme.gov.in']];
+PG.schemes=function(){
+$('out').innerHTML='<section class="card sch"><h2>'+tr(['Government schemes','सरकारी योजनाएँ','सरकारी योजना'])+'</h2>'+SC.map(function(x){return '<div class="crop" style="display:block"><strong>'+tr(x[0])+'</strong><p>'+tr(x[1])+'</p><a href="'+x[2]+'" target="_blank" rel="noopener">'+tr(['Open official site','सरकारी वेबसाइट खोलें','अधिकृत संकेतस्थळ उघडा'])+'</a></div>'}).join('')+'<p class="note">'+tr(['Rules and amounts change. Always confirm on the official site.','नियम और राशि बदलते रहते हैं। हमेशा सरकारी वेबसाइट पर जाँच करें।','नियम आणि रक्कम बदलू शकते. नेहमी अधिकृत संकेतस्थळावर खात्री करा.'])+'</p></section>'};
+function answer(q){var p=cur(),rs=p.r.reduce(function(a,b){return a+b},0),tp=ranked(p,+$('se').value).slice(0,3);q=q.toLowerCase();
+if(/rain|बारिश|पाऊस|पाउस/.test(q))return tr(['Expected rain in the next 5 days: '+rs+' mm.','अगले 5 दिनों में बारिश का अनुमान: '+rs+' मिमी।','पुढील ५ दिवसांत पावसाचा अंदाज: '+rs+' मिमी.']);
+if(/water|irrigat|सिंचाई|पानी|पाणी|सिंचन/.test(q))return advice(p)[1];
+if(/price|rate|भाव|दाम|किंमत/.test(q)){var c=tp[0].c,r=PC[c.n.en];return r?c.n[L]+': ₹'+Number(r.modal_price).toLocaleString('en-IN')+' '+T[L].q+' ('+(r.market||'')+', '+(r.arrival_date||'')+')':tr(['No matching mandi price is available right now.','अभी इस फसल का मंडी भाव उपलब्ध नहीं है।','सध्या या पिकाचा बाजारभाव उपलब्ध नाही.'])}
+if(/crop|plant|grow|sow|फसल|पीक|पिक|बुवाई|पेरणी/.test(q))return tp.map(function(x){return x.c.n[L]}).join(', ');
+if(/temp|weather|hot|मौसम|तापमान|हवामान/.test(q))return T[L].temp+': '+p.tp+'°C, '+T[L].hum+': '+p.hu+'%';
+return tr(['Ask about rain, water, crops, prices or weather.','बारिश, पानी, फसल, भाव या मौसम के बारे में पूछें।','पाऊस, पाणी, पीक, भाव किंवा हवामानाबद्दल विचारा.'])}
+PG.ask=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('out').innerHTML='<section class="card"><h2>'+tr(['Ask a question','सवाल पूछें','प्रश्न विचारा'])+'</h2><p class="sub">'+tr(['Try: Will it rain? Should I water? Which crop? What is the price?','जैसे: बारिश होगी? पानी दें? कौन सी फसल? भाव क्या है?','उदा: पाऊस पडेल का? पाणी द्यावे का? कोणते पीक? भाव काय?'])+'</p><input id="q" aria-label="question" style="width:100%;padding:12px;font:inherit;border-radius:12px;border:2px solid var(--line);background:var(--surf);color:var(--ink)"><div style="display:flex;gap:8px;margin-top:10px"><button class="speak" id="go">'+tr(['Ask','पूछें','विचारा'])+'</button>'+(SR?'<button class="speak" id="mic" aria-label="Speak">🎤</button>':'')+'</div><p class="advice" id="ans" style="display:'+(QA?'flex':'none')+'">'+QA+'</p></section>';
+async function go(t){
+ t=String(t||'').trim();if(!t)return;
+ var ans=$('ans'),btn=$('go');btn.disabled=true;ans.style.display='flex';ans.textContent=tr(['Thinking…','सोच रहा है…','विचार करत आहे…']);
+ try{
+  var response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,lang:({en:'English',hi:'Hindi',mr:'Marathi'})[L],place:cur().n.en})});
+  var data=await response.json();if(!response.ok)throw new Error(data.detail||'AI request failed');
+  QA=data.answer||data.response||tr(['No answer was returned.','कोई जवाब नहीं मिला।','उत्तर मिळाले नाही.']);ans.textContent=QA;say(QA);
+ }catch(e){QA=tr(['Could not reach the Kisan Saathi AI server. Please try again.','किसान साथी AI सर्वर से संपर्क नहीं हुआ। कृपया फिर कोशिश करें।','किसान साथी AI सर्व्हरशी संपर्क झाला नाही. पुन्हा प्रयत्न करा.']);ans.textContent=QA;}
+ finally{btn.disabled=false;}
+}
+$('go').onclick=function(){go($('q').value)};
+$('q').onkeydown=function(e){if(e.key==='Enter')go(this.value)};
+if(SR)$('mic').onclick=function(){var r=new SR();r.lang=LC[L];r.onresult=function(e){var t=e.results[0][0].transcript;$('q').value=t;go(t)};r.start()}};
+PG.about=function(){
+$('out').innerHTML='<section class="card"><h2>'+tr(['About Kisan Saathi','किसान साथी के बारे में','किसान साथी बद्दल'])+'</h2><p>'+tr(['One place for weather, soil, crop and price information, in your language.','मौसम, मिट्टी, फसल और भाव की जानकारी एक जगह, आपकी भाषा में।','हवामान, माती, पीक आणि भावाची माहिती एकाच ठिकाणी, तुमच्या भाषेत.'])+'</p><table class="tb"><tr><td>Open-Meteo</td><td>'+tr(['Weather, soil moisture','मौसम, मिट्टी की नमी','हवामान, मातीतील ओलावा'])+'</td></tr><tr><td>SoilGrids</td><td>'+tr(['Soil type, pH','मिट्टी का प्रकार, pH','मातीचा प्रकार, pH'])+'</td></tr><tr><td>Agmarknet</td><td>'+tr(['Mandi prices','मंडी भाव','बाजारभाव'])+'</td></tr><tr><td>Sentinel-2</td><td>'+tr(['Crop greenness (coming soon)','फसल की हरियाली (जल्द)','पिकाची हिरवळ (लवकरच)'])+'</td></tr></table><p class="note">'+tr(['These are guides, not guarantees. For protein and exact nutrients, get a lab soil test at your nearest KVK.','ये सुझाव हैं, गारंटी नहीं। प्रोटीन और सटीक पोषक तत्वों के लिए नज़दीकी KVK में मिट्टी की जाँच कराएँ।','हे मार्गदर्शन आहे, हमी नाही. प्रथिने आणि अचूक अन्नद्रव्यांसाठी जवळच्या KVK मध्ये माती तपासणी करा.'])+'</p></section>'};
+
+var IMG='',PR=null,PERR='',DU='';try{DU=localStorage.getItem('du')||''}catch(e){}
+if(!DU)DU=API_BASE;
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function job(){var p=cur();return {pest:PR.pest,severity:PR.severity,plant_part:PR.part,product:PR.product,active_ingredient:PR.ai,mix_note:PR.mix,spray_zone:PR.zone,field:{lat:p.la,lon:p.lo},time:new Date().toISOString()}}
+function demo(){PR={demo:1,pest:tr(['Aphids','माहू (एफिड)','मावा']),confidence:.8,severity:'med',
+signs:tr(['Curled young leaves, sticky shine, small green insects','मुड़ी हुई नई पत्तियाँ, चिपचिपी चमक, छोटे हरे कीट','वाकडी कोवळी पाने, चिकट चमक, लहान हिरवे कीटक']),
+part:tr(['Underside of young leaves and shoot tips','नई पत्तियों की निचली सतह और शाखाओं के सिरे','कोवळ्या पानांची खालची बाजू आणि shoot चे टोक']),
+product:tr(['Neem-based spray first; a registered aphid product only if it spreads','पहले नीम आधारित स्प्रे; फैलने पर ही पंजीकृत माहू-दवा','आधी निंबोळी आधारित फवारणी; पसरल्यासच नोंदणीकृत मावा औषध']),
+ai:'azadirachtin',type:'biological',mix:tr(['Dose: follow the product label. Ask your KVK.','मात्रा: उत्पाद के लेबल के अनुसार। KVK से पूछें।','मात्रा: उत्पादनाच्या लेबलप्रमाणे. KVK ला विचारा.']),
+zone:tr(['Spray leaf undersides and shoot tips in the infested rows plus 2 rows around them.','प्रभावित कतारों और आसपास की 2 कतारों में पत्तियों की निचली सतह और सिरों पर छिड़कें।','बाधित ओळी आणि भोवतालच्या २ ओळींमध्ये पानांची खालची बाजू आणि टोकांवर फवारा.'])};PG.pest()}
+function analyze(){var u=($('du').value.trim()||API_BASE).replace(/\/$/,'');DU=u;try{localStorage.setItem('du',u)}catch(e){}
+PERR=tr(['Analysing…','जाँच हो रही है…','तपासणी सुरू आहे…']);$('pe').hidden=false;$('pe').textContent=PERR;
+fetch(u+'/diagnose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:IMG,lang:L,place:cur().n.en})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d.error)throw 0;PR=d;PERR='';PG.pest()}).catch(function(){PERR=tr(['Could not reach the pest server. Start server.py and check the address below.','कीट सर्वर से जुड़ नहीं पाया। server.py चालू करें और नीचे पता जाँचें।','कीड सर्व्हरशी जोडता आले नाही. server.py सुरू करा आणि खालचा पत्ता तपासा.']);PG.pest()})}
+PG.pest=function(){var d=PR,SV={low:['Low','कम','कमी'],med:['Medium','मध्यम','मध्यम'],high:['High','ज़्यादा','जास्त']},h='';
+if(d){var cf=Math.round((+d.confidence||0)*100),J=JSON.stringify(job(),null,1);
+h='<section class="card"><h2>'+esc(d.pest)+'</h2>'+(d.demo?'<p class="note">'+tr(['Demo example, not a real detection.','डेमो उदाहरण, असली पहचान नहीं।','डेमो उदाहरण, खरी ओळख नाही.'])+'</p>':'')+
+(cf<60?'<p class="advice warn">'+tr(['Low confidence. Take a closer, clearer photo of the insect or damage.','भरोसा कम है। कीट या नुकसान की पास से साफ़ फोटो लें।','खात्री कमी आहे. कीटक किंवा नुकसानीचा जवळून स्पष्ट फोटो घ्या.'])+'</p>':'')+
+'<table class="tb"><tr><td>'+tr(['Confidence','भरोसा','खात्री'])+'</td><td><b>'+cf+'%</b></td></tr><tr><td>'+tr(['Severity','गंभीरता','तीव्रता'])+'</td><td><b>'+tr(SV[d.severity]||SV.med)+'</b></td></tr><tr><td>'+tr(['What I see','क्या दिखा','काय दिसले'])+'</td><td>'+esc(d.signs)+'</td></tr><tr><td>'+tr(['Affected part','प्रभावित हिस्सा','बाधित भाग'])+'</td><td>'+esc(d.part)+'</td></tr><tr><td>'+tr(['Spray','छिड़काव','फवारणी'])+'</td><td><b>'+esc(d.product)+'</b><br>'+esc(d.ai)+'<br>'+esc(d.mix)+'</td></tr><tr><td>'+tr(['Area to spray','कहाँ छिड़कें','कुठे फवारावे'])+'</td><td><b>'+esc(d.zone)+'</b></td></tr></table>'+
+'<p class="note">'+tr(['Confirm with your KVK or agriculture officer before spraying. Use only products registered for your crop, follow the label dose, wear gloves and mask, avoid wind and active bees, and respect the waiting period before harvest.','छिड़काव से पहले KVK या कृषि अधिकारी से पुष्टि करें। केवल अपनी फसल के लिए पंजीकृत दवा लें, लेबल की मात्रा रखें, दस्ताने और मास्क पहनें, हवा और मधुमक्खियों के समय छिड़काव न करें, कटाई से पहले का इंतज़ार काल मानें।','फवारणीपूर्वी KVK किंवा कृषी अधिकाऱ्यांकडून खात्री करा. फक्त तुमच्या पिकासाठी नोंदणीकृत औषध वापरा, लेबलवरील मात्रा पाळा, हातमोजे आणि मास्क घाला, वारा आणि मधमाश्यांच्या वेळी फवारू नका, काढणीपूर्वीचा प्रतीक्षा कालावधी पाळा.'])+'</p></section>'+
+'<section class="card"><h2>'+tr(['Agri-bot job','एग्री-बॉट का काम','अ‍ॅग्री-बॉट काम'])+'</h2><pre id="jb" style="white-space:pre-wrap;font-size:13px;margin:0">'+esc(J)+'</pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="speak" id="cj">'+tr(['Copy job','काम कॉपी करें','काम कॉपी करा'])+'</button><button class="speak" id="sb">'+tr(['Send to bot','बॉट को भेजें','बॉटला पाठवा'])+'</button></div><input id="bu" placeholder="http://bot-ip/job" style="width:100%;padding:8px;margin-top:8px"><p class="note" id="bm" hidden></p></section>'}
+$('out').innerHTML='<section class="card"><h2>'+tr(['Plant photo check','पौधे की फोटो जाँच','रोपाच्या फोटोची तपासणी'])+'</h2><input type="file" id="ph" accept="image/*" capture="environment" aria-label="photo">'+
+(IMG?'<img src="'+IMG+'" alt="" style="display:block;width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin-top:10px">':'')+
+'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="speak" id="an"'+(IMG?'':' disabled')+'>'+tr(['Find the pest','कीट पहचानें','कीड ओळखा'])+'</button><button class="speak" id="dm">'+tr(['Demo example','डेमो उदाहरण','डेमो उदाहरण'])+'</button></div><p id="pe" class="note"'+(PERR?'':' hidden')+'></p><details class="note"><summary>'+tr(['Server address','सर्वर पता','सर्व्हर पत्ता'])+'</summary><input id="du" value="'+esc(DU||API_BASE)+'" style="width:100%;padding:8px"></details></section>'+h;
+$('pe').textContent=PERR;
+$('ph').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);IMG=c.toDataURL('image/jpeg',.8);PR=null;PERR='';PG.pest()};im.src=r.result};r.readAsDataURL(f)};
+$('an').onclick=analyze;$('dm').onclick=demo;
+if(d){$('cj').onclick=function(){try{navigator.clipboard.writeText($('jb').textContent)}catch(e){}};
+$('sb').onclick=function(){var u=$('bu').value.trim(),m=$('bm');if(!u)return;m.hidden=false;
+fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:$('jb').textContent}).then(function(r){m.textContent=r.ok?'✅ OK':'⚠️ '+r.status}).catch(function(){m.textContent='⚠️ '+tr(['Bot not reachable','बॉट से संपर्क नहीं हुआ','बॉटशी संपर्क झाला नाही'])})}}};
+setUI();live(0);prices(0);
+
+$('sendGmail').onclick = async function () {
+  const email = $('gmailRecipient').value.trim();
+  const status = $('gmailStatus');
+  const button = $('sendGmail');
+
+  if (!email || !email.includes('@')) {
+    status.textContent = 'Please enter a valid email address.';
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = 'Sending weather report...';
+
+  try {
+    const response = await fetch(API_BASE + '/send-weather', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        recipient_email: email,
+        place: cur().n.en
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || 'Email could not be sent.');
+    }
+
+    status.textContent = '✅ Weather report sent successfully to ' + email;
+  } catch (error) {
+    status.textContent = '❌ ' + error.message +
+      '. The deployed server must have its /send-weather endpoint configured.';
+  } finally {
+    button.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
